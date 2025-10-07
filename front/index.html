@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notification Client</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input, button { margin: 5px 0; }
+        #response { white-space: pre-wrap; border: 1px solid #ccc; padding: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<h2>Создать уведомление</h2>
+<label>Сообщение:</label><br>
+<input type="text" id="message" placeholder="Введите сообщение" /><br>
+
+<label>Время отправки (ISO формат, например 2023-12-31T23:59:59):</label><br>
+<input type="text" id="sendTime" placeholder="Введите время" /><br>
+
+<label>Канал:</label><br>
+<input type="text" id="channel" placeholder="например, mail" /><br>
+
+<label>Получатель:</label><br>
+<input type="text" id="recipient" placeholder="Введите получателя" /><br>
+
+<button onclick="createNotification()">Создать</button>
+
+<h2>Получить уведомление по ID</h2>
+<label>ID:</label><br>
+<input type="text" id="getId" placeholder="Введите ID" />
+<button onclick="getNotification()">Получить</button>
+
+<h2>Удалить уведомление по ID</h2>
+<label>ID:</label><br>
+<input type="text" id="deleteId" placeholder="Введите ID" />
+<button onclick="deleteNotification()">Удалить</button>
+
+<h2>Ответ сервера</h2>
+<div id="response"></div>
+
+<script>
+    const baseUrl = 'http://localhost:8080'; // Замените на ваш адрес сервера
+
+    function createNotification() {
+        const message = document.getElementById('message').value;
+        const sendTimeStr = document.getElementById('sendTime').value;
+        const channel = document.getElementById('channel').value;
+        const recipient = document.getElementById('recipient').value;
+
+        const sendTime = new Date(sendTimeStr);
+        if (isNaN(sendTime.getTime())) {
+            document.getElementById('response').textContent = 'Некорректное время отправки';
+            return;
+        }
+
+        const payload = {
+            message: message,
+            send_time: sendTime.toISOString(),
+            channel: channel,
+            recipient: recipient
+        };
+
+        fetch(`${baseUrl}/notify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('response').textContent = 'Создано:\n' + JSON.stringify(data, null, 2);
+            })
+            .catch(err => {
+                document.getElementById('response').textContent = 'Ошибка: ' + err;
+            });
+    }
+
+    function getNotification() {
+        const id = document.getElementById('getId').value;
+        fetch(`${baseUrl}/notify/${id}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('response').textContent = 'Получено:\n' + JSON.stringify(data, null, 2);
+            })
+            .catch(err => {
+                document.getElementById('response').textContent = 'Ошибка: ' + err;
+            });
+    }
+
+    function deleteNotification() {
+        const id = document.getElementById('deleteId').value;
+        fetch(`${baseUrl}/notify/${id}`, {
+            method: 'DELETE'
+        })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('response').textContent = 'Удалено:\n' + JSON.stringify(data, null, 2);
+            })
+            .catch(err => {
+                document.getElementById('response').textContent = 'Ошибка: ' + err;
+            });
+    }
+</script>
+
+</body>
+</html>

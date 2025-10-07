@@ -1,0 +1,15 @@
+services:
+  mailhog:
+    labels:
+      app.name: "l31"
+    image: mailhog/mailhog:latest
+    container_name: mailhog
+    ports:
+      - "1025:1025"    # SMTP порт для отправки писем
+      - "8025:8025"    # Веб-интерфейс
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "true" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
